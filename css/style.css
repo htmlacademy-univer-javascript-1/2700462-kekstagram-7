@@ -1395,3 +1395,14 @@ main {
 .hidden {
   display: none;
 }
+
+.img-upload__field-error {
+  margin-bottom: 10px;
+  color: #ff4e4e;
+  font-size: 14px;
+}
+
+.has-danger .text__hashtags,
+.has-danger .text__description {
+  outline: 2px solid #ff4e4e;
+}
