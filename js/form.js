@@ -1,4 +1,5 @@
 import {isEscapeKey} from './util.js';
+import {resetEditor} from './editor.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -81,6 +82,7 @@ function closeForm() {
 
   uploadForm.reset();
   pristine.reset();
+  resetEditor();
 
   document.removeEventListener('keydown', onDocumentKeydown);
 }
