@@ -1,5 +1,12 @@
-import {photos} from './data.js';
+import {getData} from './api.js';
 import {renderPictures} from './pictures.js';
+import {showDataError} from './messages.js';
 import './form.js';
 
-renderPictures(photos);
+getData()
+  .then((photos) => {
+    renderPictures(photos);
+  })
+  .catch(() => {
+    showDataError();
+  });
