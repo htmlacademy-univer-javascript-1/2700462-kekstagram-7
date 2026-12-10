@@ -1,5 +1,7 @@
 import {isEscapeKey} from './util.js';
 import {resetEditor} from './editor.js';
+import {sendData} from './api.js';
+import {showSuccessMessage, showErrorMessage} from './messages.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -11,6 +13,7 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const closeButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 
 const pristine = new window.Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -70,7 +73,7 @@ pristine.addValidator(
 );
 
 function onDocumentKeydown(evt) {
-  if (isEscapeKey(evt)) {
+  if (isEscapeKey(evt) && !submitButton.disabled) {
     evt.preventDefault();
     closeForm();
   }
@@ -108,14 +111,37 @@ fileInput.addEventListener('change', () => {
 
 closeButton.addEventListener('click', (evt) => {
   evt.preventDefault();
-  closeForm();
+
+  if (!submitButton.disabled) {
+    closeForm();
+  }
 });
 
 hashtagsInput.addEventListener('keydown', onTextFieldKeydown);
 descriptionInput.addEventListener('keydown', onTextFieldKeydown);
 
-uploadForm.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+const onFormSubmit = async (evt) => {
+  evt.preventDefault();
+
+  if (submitButton.disabled || !pristine.validate()) {
+    return;
   }
-});
+
+  const formData = new FormData(uploadForm);
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Публикую...';
+
+  try {
+    await sendData(formData);
+    closeForm();
+    showSuccessMessage();
+  } catch (error) {
+    showErrorMessage();
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Опубликовать';
+  }
+};
+
+uploadForm.addEventListener('submit', onFormSubmit);
