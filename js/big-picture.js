@@ -8,6 +8,7 @@ const commentsList = bigPicture.querySelector('.social__comments');
 const commentTemplate = commentsList.querySelector('.social__comment').cloneNode(true);
 const commentCount = bigPicture.querySelector('.social__comment-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
+const shownCountElement = commentCount.querySelector('.social__comment-shown-count');
 
 let currentComments = [];
 let shownCommentsCount = 0;
@@ -34,7 +35,7 @@ const renderComments = () => {
   commentsList.appendChild(fragment);
   shownCommentsCount = nextCommentsCount;
 
-  commentCount.firstChild.textContent = `${shownCommentsCount} из `;
+  shownCountElement.textContent = shownCommentsCount;
   commentsLoader.classList.toggle('hidden', shownCommentsCount === currentComments.length);
 };
 
