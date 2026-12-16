@@ -12,10 +12,12 @@ const createPicture = (photo) => {
   picture.querySelector('.picture__likes').textContent = photo.likes;
   picture.querySelector('.picture__comments').textContent = photo.comments.length;
 
-  picture.addEventListener('click', (evt) => {
+  const onPictureClick = (evt) => {
     evt.preventDefault();
     openBigPicture(photo);
-  });
+  };
+
+  picture.addEventListener('click', onPictureClick);
 
   return picture;
 };

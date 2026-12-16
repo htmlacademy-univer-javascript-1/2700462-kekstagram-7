@@ -2,15 +2,16 @@ const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const SCALE_STEP = 25;
 
-const preview = document.querySelector('.img-upload__preview img');
-const smallerButton = document.querySelector('.scale__control--smaller');
-const biggerButton = document.querySelector('.scale__control--bigger');
-const scaleInput = document.querySelector('.scale__control--value');
+const uploadForm = document.querySelector('.img-upload__form');
+const preview = uploadForm.querySelector('.img-upload__preview img');
+const smallerButton = uploadForm.querySelector('.scale__control--smaller');
+const biggerButton = uploadForm.querySelector('.scale__control--bigger');
+const scaleInput = uploadForm.querySelector('.scale__control--value');
 
-const effects = document.querySelector('.effects__list');
-const effectLevel = document.querySelector('.img-upload__effect-level');
-const effectValue = document.querySelector('.effect-level__value');
-const slider = document.querySelector('.effect-level__slider');
+const effects = uploadForm.querySelector('.effects__list');
+const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
+const effectValue = uploadForm.querySelector('.effect-level__value');
+const slider = uploadForm.querySelector('.effect-level__slider');
 
 const EFFECTS = {
   chrome: {
@@ -121,7 +122,7 @@ effects.addEventListener('change', (evt) => {
 
 const resetEditor = () => {
   setScale(MAX_SCALE);
-  document.querySelector('#effect-none').checked = true;
+  uploadForm.querySelector('#effect-none').checked = true;
   setEffect('none');
 };
 

@@ -1195,7 +1195,7 @@ main {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
+  z-index: 3;
 
   background-color: rgba(0, 0, 0, 0.8);
 }
@@ -1405,4 +1405,16 @@ main {
 .has-danger .text__hashtags,
 .has-danger .text__description {
   outline: 2px solid #ff4e4e;
+}
+
+.data-error {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 20px;
+  color: #ffffff;
+  background-color: #ff4e4e;
+  text-align: center;
 }
