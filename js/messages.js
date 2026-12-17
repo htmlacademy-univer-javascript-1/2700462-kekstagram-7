@@ -6,6 +6,7 @@ const showMessage = (type) => {
   const button = message.querySelector(`.${type}__button`);
 
   function closeMessage() {
+    message.removeEventListener('click', onMessageClick);
     message.remove();
     document.removeEventListener('keydown', onDocumentKeydown, true);
   }
@@ -18,11 +19,11 @@ const showMessage = (type) => {
     }
   }
 
-  const onMessageClick = (evt) => {
+  function onMessageClick(evt) {
     if (evt.target === message || button.contains(evt.target)) {
       closeMessage();
     }
-  };
+  }
 
   message.addEventListener('click', onMessageClick);
   document.addEventListener('keydown', onDocumentKeydown, true);

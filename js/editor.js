@@ -1,19 +1,7 @@
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const SCALE_STEP = 25;
-
-const uploadForm = document.querySelector('.img-upload__form');
-const preview = uploadForm.querySelector('.img-upload__preview img');
-const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
-const defaultPreviewSrc = preview.src;
-const smallerButton = uploadForm.querySelector('.scale__control--smaller');
-const biggerButton = uploadForm.querySelector('.scale__control--bigger');
-const scaleInput = uploadForm.querySelector('.scale__control--value');
-
-const effects = uploadForm.querySelector('.effects__list');
-const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
-const effectValue = uploadForm.querySelector('.effect-level__value');
-const slider = uploadForm.querySelector('.effect-level__slider');
+const ORIGINAL_EFFECT = 'none';
 
 const EFFECTS = {
   chrome: {
@@ -53,8 +41,28 @@ const EFFECTS = {
   }
 };
 
-let currentEffect = 'none';
+const uploadForm = document.querySelector('.img-upload__form');
+const preview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+const defaultPreviewSrc = preview.src;
+const smallerButton = uploadForm.querySelector('.scale__control--smaller');
+const biggerButton = uploadForm.querySelector('.scale__control--bigger');
+const scaleInput = uploadForm.querySelector('.scale__control--value');
+
+const effects = uploadForm.querySelector('.effects__list');
+const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
+const effectValue = uploadForm.querySelector('.effect-level__value');
+const slider = uploadForm.querySelector('.effect-level__slider');
+const originalEffectInput = uploadForm.querySelector('#effect-none');
+
+let currentEffect = ORIGINAL_EFFECT;
 let previewUrl = null;
+
+const setEffectPreviews = (backgroundImage) => {
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = backgroundImage;
+  });
+};
 
 const resetPreview = () => {
   if (!previewUrl) {
@@ -62,9 +70,7 @@ const resetPreview = () => {
   }
 
   preview.src = defaultPreviewSrc;
-  effectPreviews.forEach((effectPreview) => {
-    effectPreview.style.backgroundImage = '';
-  });
+  setEffectPreviews('');
 
   URL.revokeObjectURL(previewUrl);
   previewUrl = null;
@@ -75,9 +81,7 @@ const setPreview = (file) => {
   previewUrl = URL.createObjectURL(file);
   preview.src = previewUrl;
 
-  effectPreviews.forEach((effectPreview) => {
-    effectPreview.style.backgroundImage = `url("${previewUrl}")`;
-  });
+  setEffectPreviews(`url("${previewUrl}")`);
 };
 
 const setScale = (value) => {
@@ -85,42 +89,32 @@ const setScale = (value) => {
   preview.style.transform = `scale(${value / MAX_SCALE})`;
 };
 
-smallerButton.addEventListener('click', () => {
-  const value = parseInt(scaleInput.value, 10);
-  setScale(Math.max(MIN_SCALE, value - SCALE_STEP));
-});
+const getScale = () => parseInt(scaleInput.value, 10);
 
-biggerButton.addEventListener('click', () => {
-  const value = parseInt(scaleInput.value, 10);
-  setScale(Math.min(MAX_SCALE, value + SCALE_STEP));
-});
+const onSmallerButtonClick = () => {
+  setScale(Math.max(MIN_SCALE, getScale() - SCALE_STEP));
+};
 
-noUiSlider.create(slider, {
-  range: {
-    min: 0,
-    max: 1
-  },
-  start: 1,
-  step: 0.1,
-  connect: 'lower'
-});
+const onBiggerButtonClick = () => {
+  setScale(Math.min(MAX_SCALE, getScale() + SCALE_STEP));
+};
 
-slider.noUiSlider.on('update', () => {
-  if (currentEffect === 'none') {
+const onSliderUpdate = () => {
+  if (currentEffect === ORIGINAL_EFFECT) {
     return;
   }
 
   const effect = EFFECTS[currentEffect];
-  const value = Number(slider.noUiSlider.get());
+  const value = slider.noUiSlider.get();
 
   effectValue.value = value;
   preview.style.filter = `${effect.filter}(${value}${effect.unit})`;
-});
+};
 
 const setEffect = (effectName) => {
   currentEffect = effectName;
 
-  if (currentEffect === 'none') {
+  if (currentEffect === ORIGINAL_EFFECT) {
     effectLevel.classList.add('hidden');
     preview.style.filter = '';
     effectValue.value = '';
@@ -141,19 +135,47 @@ const setEffect = (effectName) => {
   });
 };
 
-effects.addEventListener('change', (evt) => {
+const onEffectsChange = (evt) => {
   if (evt.target.matches('.effects__radio')) {
     setEffect(evt.target.value);
   }
-});
+};
 
 const resetEditor = () => {
   resetPreview();
   setScale(MAX_SCALE);
-  uploadForm.querySelector('#effect-none').checked = true;
-  setEffect('none');
+  originalEffectInput.checked = true;
+  setEffect(ORIGINAL_EFFECT);
 };
 
-resetEditor();
+const enableEditor = () => {
+  setScale(MAX_SCALE);
+  setEffect(ORIGINAL_EFFECT);
 
-export {resetEditor, setPreview};
+  const effect = EFFECTS.chrome;
+
+  noUiSlider.create(slider, {
+    range: {
+      min: effect.min,
+      max: effect.max
+    },
+    start: effect.max,
+    step: effect.step,
+    connect: 'lower'
+  });
+
+  smallerButton.addEventListener('click', onSmallerButtonClick);
+  biggerButton.addEventListener('click', onBiggerButtonClick);
+  effects.addEventListener('change', onEffectsChange);
+  slider.noUiSlider.on('update', onSliderUpdate);
+};
+
+const disableEditor = () => {
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+  effects.removeEventListener('change', onEffectsChange);
+  slider.noUiSlider.destroy();
+  resetEditor();
+};
+
+export {enableEditor, disableEditor, setPreview};

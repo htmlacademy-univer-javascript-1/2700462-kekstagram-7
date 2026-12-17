@@ -1,11 +1,17 @@
 import {isEscapeKey} from './util.js';
-import {resetEditor, setPreview} from './editor.js';
+import {enableEditor, disableEditor, setPreview} from './editor.js';
 import {sendData} from './api.js';
 import {showSuccessMessage, showErrorMessage} from './messages.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[\p{L}\p{Nd}]{1,19}$/u;
+const HASHTAG_FORMAT_ERROR = 'Хэш-тег должен начинаться с # и содержать от 2 до 20 символов';
+const HASHTAG_COUNT_ERROR = 'Нельзя указать больше пяти хэш-тегов';
+const HASHTAG_REPEAT_ERROR = 'Хэш-теги не должны повторяться';
+const DESCRIPTION_ERROR = 'Комментарий не должен превышать 140 символов';
+const SUBMIT_TEXT = 'Опубликовать';
+const SUBMITTING_TEXT = 'Публикую...';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
@@ -24,53 +30,49 @@ const pristine = new window.Pristine(uploadForm, {
   errorTextClass: 'img-upload__field-error'
 }, false);
 
-const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
+let hashtagError = '';
 
-const validateHashtags = (value) => {
-  const hashtags = getHashtags(value);
+const getHashtagError = (value) => {
+  const text = value.trim();
 
-  return hashtags.every((hashtag) => HASHTAG_PATTERN.test(hashtag));
+  if (!text) {
+    return '';
+  }
+
+  const hashtags = text.split(/\s+/);
+
+  if (hashtags.length > MAX_HASHTAGS) {
+    return HASHTAG_COUNT_ERROR;
+  }
+
+  const uniqueHashtags = new Set();
+
+  for (const hashtag of hashtags) {
+    if (!HASHTAG_PATTERN.test(hashtag)) {
+      return HASHTAG_FORMAT_ERROR;
+    }
+
+    const normalizedHashtag = hashtag.toLowerCase();
+
+    if (uniqueHashtags.has(normalizedHashtag)) {
+      return HASHTAG_REPEAT_ERROR;
+    }
+
+    uniqueHashtags.add(normalizedHashtag);
+  }
+
+  return '';
 };
 
-const validateHashtagsCount = (value) => getHashtags(value).length <= MAX_HASHTAGS;
-
-const validateUniqueHashtags = (value) => {
-  const hashtags = getHashtags(value).map((hashtag) => hashtag.toLowerCase());
-
-  return new Set(hashtags).size === hashtags.length;
+const validateHashtags = (value) => {
+  hashtagError = getHashtagError(value);
+  return !hashtagError;
 };
 
 const validateDescription = (value) => value.length <= MAX_COMMENT_LENGTH;
 
-pristine.addValidator(
-  hashtagsInput,
-  validateHashtags,
-  'Хэш-тег должен начинаться с # и содержать от 2 до 20 символов',
-  3,
-  true
-);
-
-pristine.addValidator(
-  hashtagsInput,
-  validateHashtagsCount,
-  'Нельзя указать больше пяти хэш-тегов',
-  2,
-  true
-);
-
-pristine.addValidator(
-  hashtagsInput,
-  validateUniqueHashtags,
-  'Хэш-теги не должны повторяться',
-  1,
-  true
-);
-
-pristine.addValidator(
-  descriptionInput,
-  validateDescription,
-  'Комментарий не должен превышать 140 символов'
-);
+pristine.addValidator(hashtagsInput, validateHashtags, () => hashtagError);
+pristine.addValidator(descriptionInput, validateDescription, DESCRIPTION_ERROR);
 
 function onDocumentKeydown(evt) {
   if (isEscapeKey(evt) && !submitButton.disabled) {
@@ -85,23 +87,31 @@ function closeForm() {
 
   uploadForm.reset();
   pristine.reset();
-  resetEditor();
-
+  disableEditor();
   document.removeEventListener('keydown', onDocumentKeydown);
+  closeButton.removeEventListener('click', onCloseButtonClick);
+  hashtagsInput.removeEventListener('keydown', onTextFieldKeydown);
+  descriptionInput.removeEventListener('keydown', onTextFieldKeydown);
+  uploadForm.removeEventListener('submit', onFormSubmit);
 }
 
 const openForm = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
+  enableEditor();
   document.addEventListener('keydown', onDocumentKeydown);
+  closeButton.addEventListener('click', onCloseButtonClick);
+  hashtagsInput.addEventListener('keydown', onTextFieldKeydown);
+  descriptionInput.addEventListener('keydown', onTextFieldKeydown);
+  uploadForm.addEventListener('submit', onFormSubmit);
 };
 
-const onTextFieldKeydown = (evt) => {
+function onTextFieldKeydown(evt) {
   if (isEscapeKey(evt)) {
     evt.stopPropagation();
   }
-};
+}
 
 const onFileInputChange = () => {
   const file = fileInput.files[0];
@@ -112,20 +122,15 @@ const onFileInputChange = () => {
   }
 };
 
-fileInput.addEventListener('change', onFileInputChange);
-
-closeButton.addEventListener('click', (evt) => {
+function onCloseButtonClick(evt) {
   evt.preventDefault();
 
   if (!submitButton.disabled) {
     closeForm();
   }
-});
+}
 
-hashtagsInput.addEventListener('keydown', onTextFieldKeydown);
-descriptionInput.addEventListener('keydown', onTextFieldKeydown);
-
-const onFormSubmit = async (evt) => {
+async function onFormSubmit(evt) {
   evt.preventDefault();
 
   if (submitButton.disabled || !pristine.validate()) {
@@ -135,7 +140,7 @@ const onFormSubmit = async (evt) => {
   const formData = new FormData(uploadForm);
 
   submitButton.disabled = true;
-  submitButton.textContent = 'Публикую...';
+  submitButton.textContent = SUBMITTING_TEXT;
 
   try {
     await sendData(formData);
@@ -145,8 +150,8 @@ const onFormSubmit = async (evt) => {
     showErrorMessage();
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent = 'Опубликовать';
+    submitButton.textContent = SUBMIT_TEXT;
   }
-};
+}
 
-uploadForm.addEventListener('submit', onFormSubmit);
+fileInput.addEventListener('change', onFileInputChange);
