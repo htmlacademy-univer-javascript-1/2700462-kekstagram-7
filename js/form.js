@@ -1,5 +1,5 @@
 import {isEscapeKey} from './util.js';
-import {resetEditor} from './editor.js';
+import {resetEditor, setPreview} from './editor.js';
 import {sendData} from './api.js';
 import {showSuccessMessage, showErrorMessage} from './messages.js';
 
@@ -103,11 +103,16 @@ const onTextFieldKeydown = (evt) => {
   }
 };
 
-fileInput.addEventListener('change', () => {
-  if (fileInput.files.length > 0) {
+const onFileInputChange = () => {
+  const file = fileInput.files[0];
+
+  if (file) {
+    setPreview(file);
     openForm();
   }
-});
+};
+
+fileInput.addEventListener('change', onFileInputChange);
 
 closeButton.addEventListener('click', (evt) => {
   evt.preventDefault();

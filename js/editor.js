@@ -4,6 +4,8 @@ const SCALE_STEP = 25;
 
 const uploadForm = document.querySelector('.img-upload__form');
 const preview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+const defaultPreviewSrc = preview.src;
 const smallerButton = uploadForm.querySelector('.scale__control--smaller');
 const biggerButton = uploadForm.querySelector('.scale__control--bigger');
 const scaleInput = uploadForm.querySelector('.scale__control--value');
@@ -52,6 +54,31 @@ const EFFECTS = {
 };
 
 let currentEffect = 'none';
+let previewUrl = null;
+
+const resetPreview = () => {
+  if (!previewUrl) {
+    return;
+  }
+
+  preview.src = defaultPreviewSrc;
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = '';
+  });
+
+  URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+};
+
+const setPreview = (file) => {
+  resetPreview();
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+};
 
 const setScale = (value) => {
   scaleInput.value = `${value}%`;
@@ -121,6 +148,7 @@ effects.addEventListener('change', (evt) => {
 });
 
 const resetEditor = () => {
+  resetPreview();
   setScale(MAX_SCALE);
   uploadForm.querySelector('#effect-none').checked = true;
   setEffect('none');
@@ -128,4 +156,4 @@ const resetEditor = () => {
 
 resetEditor();
 
-export {resetEditor};
+export {resetEditor, setPreview};
