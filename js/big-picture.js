@@ -82,9 +82,6 @@ const openBigPicture = (photo) => {
   shownCommentsCount = 0;
   commentsList.textContent = '';
 
-  commentCount.classList.remove('hidden');
-  commentsLoader.classList.remove('hidden');
-
   renderComments();
 
   bigPicture.classList.remove('hidden');

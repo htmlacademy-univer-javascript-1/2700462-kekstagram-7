@@ -3,6 +3,8 @@ import {openBigPicture} from './big-picture.js';
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
+let renderedPictures = [];
+
 const createPicture = (photo) => {
   const picture = pictureTemplate.cloneNode(true);
   const image = picture.querySelector('.picture__img');
@@ -23,7 +25,7 @@ const createPicture = (photo) => {
 };
 
 const removePictures = () => {
-  picturesContainer.querySelectorAll('.picture').forEach((picture) => {
+  renderedPictures.forEach((picture) => {
     picture.remove();
   });
 };
@@ -33,8 +35,10 @@ const renderPictures = (photos) => {
 
   const fragment = document.createDocumentFragment();
 
-  photos.forEach((photo) => {
-    fragment.appendChild(createPicture(photo));
+  renderedPictures = photos.map((photo) => {
+    const picture = createPicture(photo);
+    fragment.appendChild(picture);
+    return picture;
   });
 
   picturesContainer.appendChild(fragment);
