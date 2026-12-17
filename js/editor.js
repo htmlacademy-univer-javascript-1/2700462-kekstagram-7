@@ -111,6 +111,15 @@ const onSliderUpdate = () => {
   preview.style.filter = `${effect.filter}(${value}${effect.unit})`;
 };
 
+const getSliderOptions = (effect) => ({
+  range: {
+    min: effect.min,
+    max: effect.max
+  },
+  start: effect.max,
+  step: effect.step
+});
+
 const setEffect = (effectName) => {
   currentEffect = effectName;
 
@@ -125,14 +134,7 @@ const setEffect = (effectName) => {
 
   effectLevel.classList.remove('hidden');
 
-  slider.noUiSlider.updateOptions({
-    range: {
-      min: effect.min,
-      max: effect.max
-    },
-    step: effect.step,
-    start: effect.max
-  });
+  slider.noUiSlider.updateOptions(getSliderOptions(effect));
 };
 
 const onEffectsChange = (evt) => {
@@ -152,15 +154,8 @@ const enableEditor = () => {
   setScale(MAX_SCALE);
   setEffect(ORIGINAL_EFFECT);
 
-  const effect = EFFECTS.chrome;
-
   noUiSlider.create(slider, {
-    range: {
-      min: effect.min,
-      max: effect.max
-    },
-    start: effect.max,
-    step: effect.step,
+    ...getSliderOptions(EFFECTS.chrome),
     connect: 'lower'
   });
 

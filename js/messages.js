@@ -1,8 +1,12 @@
 import {isEscapeKey} from './util.js';
 
+const messageTemplates = {
+  success: document.querySelector('#success').content.firstElementChild,
+  error: document.querySelector('#error').content.firstElementChild
+};
+
 const showMessage = (type) => {
-  const template = document.querySelector(`#${type}`);
-  const message = template.content.firstElementChild.cloneNode(true);
+  const message = messageTemplates[type].cloneNode(true);
   const button = message.querySelector(`.${type}__button`);
 
   function closeMessage() {
